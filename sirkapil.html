@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ultimate Birthday Challenge</title>
+    <!-- Public confetti tool framework -->
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        :root {
+            --primary: #ff4d4d;
+            --bg: #ffe6e6;
+            --card-bg: white;
+            --text: #444;
+            --success: #2ecc71;
+        }
+        body {
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            box-sizing: border-box;
+            position: relative;
+        }
+        /* Navigation tabs */
+        .nav-bar {
+            display: none;
+            justify-content: space-around;
+            margin-bottom: 25px;
+            background: #fff0f0;
+            padding: 8px;
+            border-radius: 50px;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #ff9999;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: 0.3s;
+        }
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        /* Content sections */
+        .page { display: none; animation: slideIn 0.5s ease forwards; }
+        .page.active { display: block; }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Inputs & Buttons */
+        input[type="password"] {
+            width: 100%;
+            padding: 14px;
+            margin: 15px 0;
+            border: 2px solid #ffb3b3;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 16px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        input[type="password"]:focus { border-color: var(--primary); }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 5px 15px rgba(255, 77, 77, 0.3);
+            margin-top: 10px;
+        }
+        .btn:active { transform: scale(0.98); }
+
+        /* Quiz Styling */
+        .quiz-option {
+            background: #fcfcfc;
+            border: 2px solid #f0f0f0;
+            padding: 12px;
+            border-radius: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            color: var(--text);
+        }
+        .quiz-option:hover {
+            border-color: #ffb3b3;
+            background: #fffafa;
+        }
+        .quiz-option.correct {
+            background: #e8f8f0;
+            border-color: var(--success);
+            color: var(--success);
+        }
+        .quiz-option.wrong {
+            background: #fdeded;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Timeline Gallery Page */
+        .timeline {
+            text-align: left;
+            margin: 20px 0;
+            border-left: 3px dashed #ffb3b3;
+            padding-left: 20px;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        .timeline-item::before {
+            content: '🎈';
+            position: absolute;
+            left: -31px;
+            top: 2px;
+            background: var(--card-bg);
+            font-size: 14px;
+        }
+        .timeline-date { font-weight: bold; color: var(--primary); font-size: 14px; }
+        .timeline-text { margin: 5px 0 0 0; color: var(--text); font-size: 15px; }
+
+        /* Floating Hearts */
+        .heart {
+            position: absolute;
+            color: rgba(255, 77, 77, 0.6);
+            animation: floatUp 4s linear forwards;
+            pointer-events: none;
+            z-index: 100;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Navigation Menu (Hidden until Quiz is completed) -->
+        <div id="navigation" class="nav-bar">
+            <button id="btn-home" class="nav-btn active" onclick="switchPage('home')">Home</button>
+            <button id="btn-timeline" class="nav-btn" onclick="switchPage('timeline')">Memories</button>
+            <button id="btn-letter" class="nav-btn" onclick="switchPage('letter')">Letter</button>
+        </div>
+
+        <!-- PAGE 1: PASSWORD GATE -->
+        <div id="page-lock" class="page active">
+            <h2 style="color: var(--primary);">🔒 Secret Entry</h2>
+            <p>Enter the master code to begin:</p>
+            <input type="password" id="passField" placeholder="Secret Key...">
+            <button class="btn" onclick="verifyPassword()">Unlock Entry</button>
+            <p id="lock-err" style="color: red; font-size: 14px; display: none; margin-top: 10px;">Wrong master key! 🤫</p>
+        </div>
+
+        <!-- PAGE 2: FRIENDSHIP QUIZ -->
+        <div id="page-quiz" class="page">
+            <h2 style="color: var(--primary); margin-top: 0;">🧠 Friendship Challenge</h2>
+            <p id="quiz-question" style="font-weight: 600; font-size: 1.1rem; color: var(--text);"></p>
+            <div id="quiz-options"></div>
+            <p id="quiz-feedback" style="font-weight: bold; margin-top: 15px;"></p>
+        </div>
+
+        <!-- PAGE 3: HOME DASHBOARD -->
+        <div id="page-home" class="page">
+            <h1 style="color: var(--primary); margin-top: 0;">🎉 You Did It! 🎂</h1>
+            <p style="font-size: 1.1rem; line-height: 1.6; color: var(--text);">
+                You proved you are the best friend ever. Tap the tabs above to see your birthday surprises!
+            </p>
+            <button class="btn" onclick="celebrate()" style="background: #ff8080; box-shadow: none;">More Confetti! 💥</button>
+        </div>
+
+        <!-- PAGE 4: MEMORIES TIMELINE -->
+        <div id="page-timeline" class="page">
+            <h2 style="color: var(--primary); margin-top: 0;">⏳ Our Timeline</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-date">The Day We Met</div>
+                    <p class="timeline-text">When we started talking and instantly clicked! Best day ever.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">Favorite Memory</div>
+                    <p class="timeline-text">That hilarious time we couldn't stop laughing over nothing.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">Today</div>
+                    <p class="timeline-text">Celebrating another amazing year of your life. Cheers to you!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 5: PERSONAL LETTER -->
+        <div id="page-letter" class="page">
+            <h2 style="color: var(--primary); margin-top: 0;">✍️ A Note For You</h2>
+            <div style="text-align: left; line-height: 1.7; color: var(--text); background: #fff5f5; padding: 20px; border-radius: 12px; font-style: italic;">
+                "Thank you for being such an incredible presence in my life. Your laughter makes everything brighter, and I am so grateful for our connection. Have a beautiful, blessed day!\n Love💕 from BIPIN PRAJAPATI!"
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURATION: Customize your password and questions here!
+        const MASTER_PASSWORD = "kapilpanu";
+        
+        const quizData = [
+            {
+                question: "What is your name",
+                options: ["Kapil🥰", "Nagendra💘", "Chandra💖", "None of the above❄️"],
+                answer: 0 // 0=Kapil, 1=Nagendra, 2=Chandra, 3=dev (Counts from 0)
+            },
+            {
+                question: "Where had we hang out the most?",
+                options: ["School/College", "The Cafeteria", "Online Games", "The Park"],
+                answer: 0
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+
+        function celebrate() {
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+        }
+
+        function verifyPassword() {
+            const input = document.getElementById("passField").value;
+            if (input === MASTER_PASSWORD) {
+                document.getElementById("page-lock").classList.remove("active");
+                document.getElementById("page-quiz").classList.add("active");
+                loadQuizQuestion();
+                celebrate();
+            } else {
+                document.getElementById("lock-err").style.display = "block";
+                document.getElementById("passField").value = "";
+            }
+        }
+
+        function loadQuizQuestion() {
+            const currentQuiz = quizData[currentQuestionIndex];
+            document.getElementById("quiz-question").innerText = currentQuiz.question;
+            document.getElementById("quiz-feedback").innerText = "";
+            
